@@ -1,0 +1,33 @@
+@model SLib23t1080073.Models.Entities.Author
+
+@{
+    ViewData["Title"] = "Xóa tác giả";
+}
+
+<div class="container mt-4">
+    <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">Xác nhận xóa tác giả</h4>
+        </div>
+
+        <div class="card-body">
+            <p>Bạn có chắc chắn muốn xóa tác giả này không?</p>
+
+            <dl class="row">
+                <dt class="col-sm-3">Mã tác giả</dt>
+                <dd class="col-sm-9">@Model.AuthorId</dd>
+
+                <dt class="col-sm-3">Tên tác giả</dt>
+                <dd class="col-sm-9">@Model.AuthorName</dd>
+            </dl>
+
+            <form asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.AuthorId" />
+
+                <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,58 @@
+﻿
+<!doctype html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Quản Lý Thư Viện</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+
+    <link rel="stylesheet" href="~/lib/overlay-scrollbars/overlayscrollbars.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.css" />
+</head>
+
+<body class="layout-fixed fixed-header fixed-footer sidebar-expand-lg sidebar-open bg-body-tertiary">
+    <div class="app-wrapper">
+
+        @{
+            await Html.RenderPartialAsync("_PartialHeader");
+        }
+
+        @{
+            await Html.RenderPartialAsync("_PartialSidebar");
+        }
+
+        <main class="app-main">
+            <div class="app-content-header">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <h3 class="mb-0">@ViewBag.Title</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-content">
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+
+        @{
+            await Html.RenderPartialAsync("_PartialFooter");
+        }
+
+    </div>
+
+    @{
+        await Html.RenderPartialAsync("_PartialScripts");
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    @await RenderSectionAsync("TestSection", required: false)
+
+</body>
+</html>

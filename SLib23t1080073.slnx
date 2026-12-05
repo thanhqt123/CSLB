@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Applications/">
+    <Project Path="SLib23t1080073.WebApp/SLib23t1080073.WebApp.csproj" />
+  </Folder>
+  <Folder Name="/Libraries/">
+    <Project Path="SLib23t1080073.BusinessLayer/SLib23t1080073.BusinessLayer.csproj" />
+    <Project Path="SLib23t1080073.DataLayer.Implementation/SLib23t1080073.DataLayer.Implementation.csproj" />
+    <Project Path="SLib23t1080073.DataLayer.Interfaces/SLib23t1080073.DataLayer.Interfaces.csproj" />
+    <Project Path="SLib23t1080073.DataLayer.SQLServer/SLib23t1080073.DataLayer.SQLServer.csproj" />
+    <Project Path="SLib23t1080073.Models/SLib23t1080073.Models.csproj" />
+  </Folder>
+  <Folder Name="/Libraries/DTO/" />
+  <Folder Name="/Solution Items/">
+    <File Path="ARCHITECTURE.md" />
+  </Folder>
+  <Project Path="SLib23t1080073/SLib23t1080073.csproj" />
+</Solution>

@@ -1,0 +1,109 @@
+
+@model IEnumerable<SLib23t1080073.Models.Entities.Author>
+
+@{
+    ViewData["Title"] = "Quản lý tác giả";
+}
+
+<div class="app-content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Quản lý tác giả</h3>
+                <div class="card-tools">
+                    <a asp-controller="Author" asp-action="Create"
+                       class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle"></i> Thêm tác giả
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body table-responsive">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["Success"]
+                    </div>
+                }
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">
+                        @TempData["Error"]
+                    </div>
+                }
+
+                <table class="table table-bordered table-striped table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên tác giả</th>
+                            <th>Ngày sinh</th>
+                            <th>Ngày mất</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var author in Model)
+                            {
+                                <tr>
+                                    <td>@author.AuthorId</td>
+                                    <td>@author.AuthorName</td>
+                                    <td>@author.BirthDate?.ToString("dd-MM-yyyy")</td>
+                                    <td>@author.DeathDate?.ToString("dd-MM-yyyy")</td>
+                                    <td>
+                                        @if (author.IsActive)
+                                        {
+                                            <span class="badge text-bg-success">Đang hoạt động</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge text-bg-secondary">Ngừng hoạt động</span>
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <a asp-controller="Author"
+                                           asp-action="Details"
+                                           asp-route-id="@author.AuthorId"
+                                           class="btn btn-info btn-sm text-white">
+                                            Chi tiết
+                                        </a>
+
+                                        <a asp-controller="Author"
+                                           asp-action="Edit"
+                                           asp-route-id="@author.AuthorId"
+                                           class="btn btn-warning btn-sm">
+                                            Sửa
+                                        </a>
+
+                                        <a asp-controller="Author"
+                                           asp-action="Delete"
+                                           asp-route-id="@author.AuthorId"
+                                           class="btn btn-danger btn-sm">
+                                            Xóa
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    Chưa có dữ liệu tác giả.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer">
+                <span class="text-muted">Danh sách tác giả thư viện</span>
+            </div>
+        </div>
+    </div>
+</div>

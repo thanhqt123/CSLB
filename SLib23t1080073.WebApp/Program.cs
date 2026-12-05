@@ -1,0 +1,45 @@
+
+using SLib23t1080073.BusinessLayer;
+using SLib23t1080073.DataLayer.Interfaces;
+using SLib23t1080073.DataLayer.SQLServer;
+using SLib23t1080073.DataLayer.SQLServer.Repositories;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllersWithViews();
+
+// Database
+builder.Services.AddSingleton<DbHelper>();
+
+// Repositories
+builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ILanguageRepository, LanguageRepository>();
+builder.Services.AddScoped<ILocationRepository, LocationRepository>();
+builder.Services.AddScoped<IMemberTypeRepository, MemberTypeRepository>();
+builder.Services.AddScoped<IPublisherRepository, PublisherRepository>();
+
+// Services
+builder.Services.AddScoped<AuthorService>();
+builder.Services.AddScoped<PublisherService>();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();
