@@ -22,14 +22,22 @@ namespace SLib23t1080073.DataLayer.SQLServer.Repositories
             return result.ToList();
         }
 
+        public async Task<Language?> GetAsync(int id)
+        {
+            using var connection = _dbHelper.GetConnection();
+            var sql = "SELECT * FROM Languages WHERE LanguageId = @Id";
+            return await connection.QueryFirstOrDefaultAsync<Language>(sql, new { Id = id });
+        }
+
         public async Task<int> AddAsync(Language data)
         {
             using var connection = _dbHelper.GetConnection();
             var sql = @"INSERT INTO Languages
                 (LanguageCode, LanguageName, IsActive)
                 VALUES
-                (@LanguageCode, @LanguageName, @IsActive)";
-            return await connection.ExecuteAsync(sql, data);
+                (@LanguageCode, @LanguageName, @IsActive);
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
+            return await connection.ExecuteScalarAsync<int>(sql, data);
         }
 
         public async Task<bool> UpdateAsync(Language data)

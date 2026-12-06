@@ -22,14 +22,22 @@ namespace SLib23t1080073.DataLayer.SQLServer.Repositories
             return result.ToList();
         }
 
+        public async Task<Category?> GetAsync(int id)
+        {
+            using var connection = _dbHelper.GetConnection();
+            var sql = "SELECT * FROM Categories WHERE CategoryId = @Id";
+            return await connection.QueryFirstOrDefaultAsync<Category>(sql, new { Id = id });
+        }
+
         public async Task<int> AddAsync(Category data)
         {
             using var connection = _dbHelper.GetConnection();
             var sql = @"INSERT INTO Categories
                 (CategoryName, ParentCategoryId, Description, IsActive)
                 VALUES
-                (@CategoryName, @ParentCategoryId, @Description, @IsActive)";
-            return await connection.ExecuteAsync(sql, data);
+                (@CategoryName, @ParentCategoryId, @Description, @IsActive);
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
+            return await connection.ExecuteScalarAsync<int>(sql, data);
         }
 
         public async Task<bool> UpdateAsync(Category data)

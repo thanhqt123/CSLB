@@ -1,0 +1,37 @@
+@model SLib23t1080073.Models.Entities.Publisher
+
+@{
+    ViewBag.Title = "Xóa nhà xuất bản";
+}
+
+<div class="container-fluid">
+    <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">Xác nhận xóa nhà xuất bản</h4>
+        </div>
+
+        <div class="card-body">
+            <p>Bạn có chắc chắn muốn xóa nhà xuất bản này không?</p>
+
+            <dl class="row">
+                <dt class="col-sm-3">Mã nhà xuất bản</dt>
+                <dd class="col-sm-9">@Model.PublisherId</dd>
+
+                <dt class="col-sm-3">Tên nhà xuất bản</dt>
+                <dd class="col-sm-9">@Model.PublisherName</dd>
+
+                <dt class="col-sm-3">Địa chỉ</dt>
+                <dd class="col-sm-9">@Model.Address</dd>
+            </dl>
+
+            <form asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.PublisherId" />
+
+                <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+            </form>
+        </div>
+    </div>
+</div>
+

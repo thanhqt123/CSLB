@@ -22,14 +22,22 @@ namespace SLib23t1080073.DataLayer.SQLServer.Repositories
             return result.ToList();
         }
 
+        public async Task<MemberType?> GetAsync(int id)
+        {
+            using var connection = _dbHelper.GetConnection();
+            var sql = "SELECT * FROM MemberTypes WHERE MemberTypeId = @Id";
+            return await connection.QueryFirstOrDefaultAsync<MemberType>(sql, new { Id = id });
+        }
+
         public async Task<int> AddAsync(MemberType data)
         {
             using var connection = _dbHelper.GetConnection();
             var sql = @"INSERT INTO MemberTypes
                 (TypeName, MaxActiveLoans, LoanPeriodDays, MaxRenewals, IsActive)
                 VALUES
-                (@TypeName, @MaxActiveLoans, @LoanPeriodDays, @MaxRenewals, @IsActive)";
-            return await connection.ExecuteAsync(sql, data);
+                (@TypeName, @MaxActiveLoans, @LoanPeriodDays, @MaxRenewals, @IsActive);
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
+            return await connection.ExecuteScalarAsync<int>(sql, data);
         }
 
         public async Task<bool> UpdateAsync(MemberType data)

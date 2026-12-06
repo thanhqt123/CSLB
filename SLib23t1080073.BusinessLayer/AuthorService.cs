@@ -24,6 +24,14 @@ namespace SLib23t1080073.BusinessLayer
             return authors;
         }
 
+        public async Task<Author?> GetAsync(int id)
+        {
+            if (id <= 0)
+                throw new Exception("Mã tác giả không hợp lệ.");
+
+            return await _authorRepository.GetAsync(id);
+        }
+
         public async Task<int> AddAsync(Author data)
         {
             if (data == null)

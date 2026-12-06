@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Quản Lý Thư Viện</title>
+    <title>@(string.IsNullOrEmpty(ViewBag.Title as string) ? "Quản Lý Thư Viện" : $"{ViewBag.Title} - Quản Lý Thư Viện")</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
 
     <link rel="stylesheet" href="~/lib/overlay-scrollbars/overlayscrollbars.min.css">
@@ -51,8 +51,6 @@
     }
 
     @await RenderSectionAsync("Scripts", required: false)
-
-    @await RenderSectionAsync("TestSection", required: false)
 
 </body>
 </html>

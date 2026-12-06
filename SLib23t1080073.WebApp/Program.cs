@@ -18,10 +18,12 @@ builder.Services.AddScoped<ILanguageRepository, LanguageRepository>();
 builder.Services.AddScoped<ILocationRepository, LocationRepository>();
 builder.Services.AddScoped<IMemberTypeRepository, MemberTypeRepository>();
 builder.Services.AddScoped<IPublisherRepository, PublisherRepository>();
+builder.Services.AddScoped<IBookRepository, BookRepository>();
 
 // Services
 builder.Services.AddScoped<AuthorService>();
 builder.Services.AddScoped<PublisherService>();
+builder.Services.AddScoped<BookService>();
 
 var app = builder.Build();
 

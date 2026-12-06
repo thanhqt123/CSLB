@@ -22,14 +22,22 @@ namespace SLib23t1080073.DataLayer.SQLServer.Repositories
             return result.ToList();
         }
 
+        public async Task<Location?> GetAsync(int id)
+        {
+            using var connection = _dbHelper.GetConnection();
+            var sql = "SELECT * FROM Locations WHERE LocationId = @Id";
+            return await connection.QueryFirstOrDefaultAsync<Location>(sql, new { Id = id });
+        }
+
         public async Task<int> AddAsync(Location data)
         {
             using var connection = _dbHelper.GetConnection();
             var sql = @"INSERT INTO Locations
                 (LocationCode, LocationName, Floor, Room, Shelf, Description, IsActive)
                 VALUES
-                (@LocationCode, @LocationName, @Floor, @Room, @Shelf, @Description, @IsActive)";
-            return await connection.ExecuteAsync(sql, data);
+                (@LocationCode, @LocationName, @Floor, @Room, @Shelf, @Description, @IsActive);
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
+            return await connection.ExecuteScalarAsync<int>(sql, data);
         }
 
         public async Task<bool> UpdateAsync(Location data)

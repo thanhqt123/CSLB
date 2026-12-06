@@ -1,10 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
+using SLib23t1080073.Models.Entities;
 
 namespace SLib23t1080073.DataLayer.Interfaces
 {
-    public interface ICategoryRepository
+    public interface ICategoryRepository : ICommonRepository<Category>
     {
     }
 }

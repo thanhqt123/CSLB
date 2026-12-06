@@ -23,7 +23,7 @@ namespace SLib23t1080073.WebApp.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            return View();
+            return View(new Author { IsActive = true });
         }
 
         [HttpPost]
@@ -46,8 +46,7 @@ namespace SLib23t1080073.WebApp.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            var authors = await _authorService.ListAsync();
-            var author = authors.FirstOrDefault(x => x.AuthorId == id);
+            var author = await _authorService.GetAsync(id);
 
             if (author == null)
                 return NotFound();
@@ -75,8 +74,7 @@ namespace SLib23t1080073.WebApp.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            var authors = await _authorService.ListAsync();
-            var author = authors.FirstOrDefault(x => x.AuthorId == id);
+            var author = await _authorService.GetAsync(id);
 
             if (author == null)
                 return NotFound();

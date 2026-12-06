@@ -1,0 +1,100 @@
+﻿@model SLib23t1080073.Models.Entities.Book
+
+@{
+    ViewBag.Title = "Thêm sách mới";
+}
+
+<div class="container-fluid">
+    <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Thông tin đầu sách</h3>
+        </div>
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="card-body">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label asp-for="Title" class="form-label">Tên sách</label>
+                        <input asp-for="Title" class="form-control" placeholder="Nhập tên sách" required />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="ISBN" class="form-label">ISBN</label>
+                        <input asp-for="ISBN" class="form-control" placeholder="Nhập mã ISBN" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Subtitle" class="form-label">Phụ đề</label>
+                    <input asp-for="Subtitle" class="form-control" placeholder="Nhập phụ đề (nếu có)" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="PublisherId" class="form-label">Nhà xuất bản</label>
+                        <select asp-for="PublisherId" asp-items="ViewBag.Publishers" class="form-select">
+                            <option value="">-- Chọn nhà xuất bản --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LanguageId" class="form-label">Ngôn ngữ</label>
+                        <select asp-for="LanguageId" asp-items="ViewBag.Languages" class="form-select">
+                            <option value="">-- Chọn ngôn ngữ --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="PublicationYear" class="form-label">Năm xuất bản</label>
+                        <input asp-for="PublicationYear" type="number" class="form-control" placeholder="VD: 2024" />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Edition" class="form-label">Lần xuất bản</label>
+                        <input asp-for="Edition" class="form-control" placeholder="VD: Tái bản lần 2" />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="PageCount" class="form-label">Số trang</label>
+                        <input asp-for="PageCount" type="number" class="form-control" placeholder="VD: 320" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CoverImagePath" class="form-label">Đường dẫn ảnh bìa</label>
+                    <input asp-for="CoverImagePath" class="form-control" placeholder="Nhập đường dẫn ảnh bìa (nếu có)" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Mô tả</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nhập mô tả nội dung sách"></textarea>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">Đang hoạt động</label>
+                </div>
+            </div>
+
+            <div class="card-footer text-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Lưu
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
