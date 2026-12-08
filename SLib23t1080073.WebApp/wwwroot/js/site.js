@@ -1,4 +1,31 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿(function () {
+    const STORAGE_KEY = 'slib-theme';
+    const root = document.documentElement;
 
-// Write your JavaScript code.
+    function applyTheme(theme) {
+        root.setAttribute('data-bs-theme', theme);
+        const icon = document.getElementById('themeToggleIcon');
+        if (icon) {
+            icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+        }
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const current = root.getAttribute('data-bs-theme') || 'light';
+        applyTheme(current);
+
+        const btn = document.getElementById('themeToggleBtn');
+        if (btn) {
+            btn.addEventListener('click', function () {
+                const next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+                localStorage.setItem(STORAGE_KEY, next);
+                applyTheme(next);
+            });
+        }
+    });
+})();

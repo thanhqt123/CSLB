@@ -1,108 +1,200 @@
-
-@model IEnumerable<SLib23t1080073.Models.Entities.Author>
+@using SLib23t1080073.Models.Constant
+@using SLib23t1080073.Models.DTOs
 
 @{
-    ViewData["Title"] = "Quản lý tác giả";
+    ViewBag.Title = "";
+    var userName = User.Identity?.Name ?? "Nhân viên";
+    var totalBooks = (int)(ViewBag.TotalBooks ?? 0);
+    var availableCopies = (int)(ViewBag.AvailableCopiesCount ?? 0);
+    var activeLoans = (int)(ViewBag.ActiveLoansCount ?? 0);
+    var overdueItems = (int)(ViewBag.OverdueItemsCount ?? 0);
+    var totalAuthors = (int)(ViewBag.TotalAuthors ?? 0);
+    var totalPublishers = (int)(ViewBag.TotalPublishers ?? 0);
+    var recentLoans = ViewBag.RecentLoans as IList<LoanListItemDto> ?? new List<LoanListItemDto>();
 }
 
-<div class="app-content">
-    <div class="container-fluid">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">Quản lý tác giả</h3>
-                <div class="card-tools">
-                    <a asp-controller="Author" asp-action="Create"
-                       class="btn btn-primary btn-sm">
-                        <i class="bi bi-plus-circle"></i> Thêm tác giả
+<div class="container-fluid pt-3">
+    <!-- Hero Banner -->
+    <div class="slib-hero mb-4">
+        <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+            <div class="col-lg-8">
+                <div class="small text-uppercase fw-semibold opacity-75 mb-1">Bảng điều khiển thư viện</div>
+                <h2 class="fw-bold mb-1">Xin chào, @userName!</h2>
+                <p class="mb-0 opacity-75">
+                    Theo dõi nhanh kho sách, tình hình mượn trả và thao tác nghiệp vụ hàng ngày.
+                </p>
+            </div>
+            <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                <a asp-controller="Loan" asp-action="Create" class="btn btn-light text-primary fw-semibold">
+                    <i class="bi bi-journal-plus me-1"></i> Lập phiếu mượn
+                </a>
+                <a asp-controller="Book" asp-action="Create" class="btn btn-outline-light fw-semibold">
+                    <i class="bi bi-plus-circle me-1"></i> Thêm sách mới
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Book" asp-action="Index" class="slib-stat-card">
+                <div>
+                    <div class="slib-stat-label">Tổng đầu sách</div>
+                    <div class="slib-stat-value">@totalBooks</div>
+                    <div class="small text-muted mt-1">@availableCopies bản sao sẵn có</div>
+                </div>
+                <div class="slib-stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-book-half"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Loan" asp-action="Index" asp-route-status="@DatabaseConstant.LOANS_LOANSTATUS_ACTIVE" class="slib-stat-card">
+                <div>
+                    <div class="slib-stat-label">Phiếu đang mượn</div>
+                    <div class="slib-stat-value text-primary">@activeLoans</div>
+                    <div class="small text-muted mt-1">Đang lưu thông</div>
+                </div>
+                <div class="slib-stat-icon bg-info-subtle text-info">
+                    <i class="bi bi-journal-arrow-up"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Loan" asp-action="Index" asp-route-status="@DatabaseConstant.LOANS_LOANSTATUS_ACTIVE" class="slib-stat-card">
+                <div>
+                    <div class="slib-stat-label">Bản sao quá hạn</div>
+                    <div class="slib-stat-value @(overdueItems > 0 ? "text-danger" : "text-success")">@overdueItems</div>
+                    <div class="small text-muted mt-1">@(overdueItems > 0 ? "Cần nhắc trả sách" : "Không có quá hạn")</div>
+                </div>
+                <div class="slib-stat-icon @(overdueItems > 0 ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success")">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="Author" asp-action="Index" class="slib-stat-card">
+                <div>
+                    <div class="slib-stat-label">Tác giả &amp; NXB</div>
+                    <div class="slib-stat-value">@totalAuthors</div>
+                    <div class="small text-muted mt-1">@totalPublishers nhà xuất bản</div>
+                </div>
+                <div class="slib-stat-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Row: Recent Loans + Quick Navigation -->
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-clock me-1 text-primary"></i> Phiếu mượn gần đây
+                    </h3>
+                    <a asp-controller="Loan" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                        Xem tất cả
                     </a>
                 </div>
-            </div>
-
-            <div class="card-body table-responsive">
-                @if (TempData["Success"] != null)
-                {
-                    <div class="alert alert-success">
-                        @TempData["Success"]
-                    </div>
-                }
-
-                @if (TempData["Error"] != null)
-                {
-                    <div class="alert alert-danger">
-                        @TempData["Error"]
-                    </div>
-                }
-
-                <table class="table table-bordered table-striped table-hover align-middle">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Mã</th>
-                            <th>Tên tác giả</th>
-                            <th>Ngày sinh</th>
-                            <th>Ngày mất</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            @foreach (var author in Model)
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Mã phiếu</th>
+                                <th>Độc giả</th>
+                                <th>Ngày mượn</th>
+                                <th>Tiến độ</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Xem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (recentLoans.Any())
+                            {
+                                @foreach (var loan in recentLoans)
+                                {
+                                    <tr>
+                                        <td><strong>@loan.LoanCode</strong></td>
+                                        <td>
+                                            <div class="fw-semibold">@loan.MemberFullName</div>
+                                            <div class="text-muted small">@loan.MemberCode</div>
+                                        </td>
+                                        <td class="text-nowrap">@loan.BorrowedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>
+                                            <span>@loan.ReturnedItems/@loan.TotalItems</span>
+                                            @if (loan.OverdueItems > 0)
+                                            {
+                                                <span class="badge bg-danger ms-1">@loan.OverdueItems quá hạn</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (loan.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_ACTIVE)
+                                            {
+                                                <span class="badge bg-primary-subtle text-primary">Đang mượn</span>
+                                            }
+                                            else if (loan.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_COMPLETED)
+                                            {
+                                                <span class="badge bg-success-subtle text-success">Hoàn tất</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary-subtle text-secondary">Đã hủy</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <a asp-controller="Loan" asp-action="Details" asp-route-id="@loan.LoanId"
+                                               class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-arrow-right"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
                             {
                                 <tr>
-                                    <td>@author.AuthorId</td>
-                                    <td>@author.AuthorName</td>
-                                    <td>@author.BirthDate?.ToString("dd-MM-yyyy")</td>
-                                    <td>@author.DeathDate?.ToString("dd-MM-yyyy")</td>
-                                    <td>
-                                        @if (author.IsActive)
-                                        {
-                                            <span class="badge text-bg-success">Đang hoạt động</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge text-bg-secondary">Ngừng hoạt động</span>
-                                        }
-                                    </td>
-                                    <td class="text-nowrap">
-                                        <a asp-controller="Author"
-                                           asp-action="Details"
-                                           asp-route-id="@author.AuthorId"
-                                           class="btn btn-info btn-sm text-white">
-                                            Chi tiết
-                                        </a>
-
-                                        <a asp-controller="Author"
-                                           asp-action="Edit"
-                                           asp-route-id="@author.AuthorId"
-                                           class="btn btn-warning btn-sm">
-                                            Sửa
-                                        </a>
-
-                                        <a asp-controller="Author"
-                                           asp-action="Delete"
-                                           asp-route-id="@author.AuthorId"
-                                           class="btn btn-danger btn-sm">
-                                            Xóa
-                                        </a>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        Chưa có phiếu mượn nào trong hệ thống.
                                     </td>
                                 </tr>
                             }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="6" class="text-center">
-                                    Chưa có dữ liệu tác giả.
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
             </div>
+        </div>
 
-            <div class="card-footer">
-                <span class="text-muted">Danh sách tác giả thư viện</span>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Lối tắt nhanh
+                    </h3>
+                </div>
+                <div class="card-body d-flex flex-column gap-2">
+                    <a asp-controller="Loan" asp-action="Create" class="slib-quick-link">
+                        <i class="bi bi-journal-plus text-primary fs-5"></i>
+                        <span>Lập phiếu mượn sách mới</span>
+                    </a>
+                    <a asp-controller="Book" asp-action="Index" class="slib-quick-link">
+                        <i class="bi bi-book text-info fs-5"></i>
+                        <span>Quản lý danh sách đầu sách</span>
+                    </a>
+                    <a asp-controller="Author" asp-action="Index" class="slib-quick-link">
+                        <i class="bi bi-person-lines-fill text-success fs-5"></i>
+                        <span>Quản lý tác giả</span>
+                    </a>
+                    <a asp-controller="Publisher" asp-action="Index" class="slib-quick-link">
+                        <i class="bi bi-building text-warning fs-5"></i>
+                        <span>Quản lý nhà xuất bản</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>

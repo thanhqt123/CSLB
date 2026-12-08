@@ -113,6 +113,19 @@ Solution gồm 5 project chính theo chiều phụ thuộc `WebApp → BusinessL
 
 ## 7. Nhật ký thay đổi
 
+### [2026-12-08] Nâng cấp toàn bộ giao diện quản trị Admin (SLib Modern Theme + Dashboard)
+- **Phạm vi**: `WebApp` (`wwwroot/css/site.css`, `wwwroot/js/site.js`, `Views/Shared/*`, `Views/Account/Login.cshtml`, `Controllers/HomeController.cs`, `Views/Home/Index.cshtml`, `Views/Author/Index.cshtml`)
+- **Nội dung đã làm**:
+  - Xây dựng bộ theme hiện đại tông Slate/Indigo trong `wwwroot/css/site.css` (bo góc, đổ bóng mềm, bảng thoáng, nút/input/badge đồng bộ toàn hệ thống) và nhúng vào `_Layout.cshtml`.
+  - Bổ sung nút chuyển chế độ **Sáng / Tối (Light / Dark Mode)** lưu trong `localStorage` (`site.js` + `_PartialHeader.cshtml`).
+  - Nâng cấp `_PartialSidebar.cshtml` với logo biểu tượng sách SLib và tự động highlight menu đang mở (`active` + `menu-open`).
+  - Nâng cấp `_PartialHeader.cshtml` (avatar chữ cái đầu tên nhân viên, lối tắt lập phiếu mượn, dropdown đăng xuất) và `_PartialFooter.cshtml`.
+  - Thiết kế lại trang `Views/Account/Login.cshtml` theo phong cách card hiện đại trên nền gradient.
+  - Xây dựng trang Dashboard thực tế tại `HomeController.Index()` & `Views/Home/Index.cshtml` (banner chào mừng, 4 thẻ KPI trực tiếp từ DB, bảng phiếu mượn gần đây, lối tắt nhanh) và đồng bộ `Views/Author/Index.cshtml`.
+- **File đã sửa**:
+  - `SLib23t1080073.WebApp/wwwroot/css/site.css`, `SLib23t1080073.WebApp/wwwroot/js/site.js`, `SLib23t1080073.WebApp/Views/Shared/{_Layout,_PartialHeader,_PartialSidebar,_PartialFooter}.cshtml`, `SLib23t1080073.WebApp/Views/Account/Login.cshtml`, `SLib23t1080073.WebApp/Controllers/HomeController.cs`, `SLib23t1080073.WebApp/Views/Home/Index.cshtml`, `SLib23t1080073.WebApp/Views/Author/Index.cshtml`.
+- **Kiểm tra**: `dotnet build SLib23t1080073.WebApp\SLib23t1080073.WebApp.csproj --no-restore -m:1 -p:UseSharedCompilation=false -c Release` thành công (**0 Warning(s), 0 Error(s)**).
+
 ### [2026-12-08] Triển khai module Mượn sách (`Loan` + `MemberRepository`, `BookCopyRepository`)
 - **Phạm vi**: `Models` (`LoanDtos`), `DataLayer.Interfaces`, `DataLayer.SQLServer`, `BusinessLayer` (`LoanService`), `WebApp` (`Program.cs`, `LoanController`, `Views/Loan/{Index,Create,Details}.cshtml`)
 - **Nội dung đã làm**:

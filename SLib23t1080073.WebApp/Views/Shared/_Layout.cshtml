@@ -1,17 +1,17 @@
-﻿
-<!doctype html>
-<html lang="en">
+﻿<!doctype html>
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>@(string.IsNullOrEmpty(ViewBag.Title as string) ? "Quản Lý Thư Viện" : $"{ViewBag.Title} - Quản Lý Thư Viện")</title>
+    <title>@(string.IsNullOrEmpty(ViewBag.Title as string) ? "SLib - Quản Lý Thư Viện" : $"{ViewBag.Title} - SLib")</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
 
-    <link rel="stylesheet" href="~/lib/overlay-scrollbars/overlayscrollbars.min.css">
+    <link rel="stylesheet" href="~/lib/overlay-scrollbars/overlayscrollbars.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 
-<body class="layout-fixed fixed-header fixed-footer sidebar-expand-lg sidebar-open bg-body-tertiary">
+<body class="layout-fixed fixed-header fixed-footer sidebar-expand-lg sidebar-open">
     <div class="app-wrapper">
 
         @{
@@ -23,17 +23,20 @@
         }
 
         <main class="app-main">
-            <div class="app-content-header">
-                <div class="container-fluid">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <h3 class="mb-0">@ViewBag.Title</h3>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.Title as string))
+            {
+                <div class="app-content-header">
+                    <div class="container-fluid">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12">
+                                <h3 class="slib-page-title mb-0">@ViewBag.Title</h3>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            }
 
-            <div class="app-content">
+            <div class="app-content pt-2">
                 <div class="container-fluid">
                     @RenderBody()
                 </div>

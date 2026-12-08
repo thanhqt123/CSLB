@@ -1,10 +1,21 @@
-﻿
-<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var dataControllers = new[] { "Author", "Category", "Language", "Publisher", "Location", "MemberType" };
+    var businessControllers = new[] { "Book", "Member", "Employee", "Loan", "LoanItem" };
+    var isDataOpen = dataControllers.Contains(currentController, StringComparer.OrdinalIgnoreCase);
+    var isBusinessOpen = businessControllers.Contains(currentController, StringComparer.OrdinalIgnoreCase);
+}
+
+<aside class="app-sidebar slib-sidebar shadow" data-bs-theme="dark">
     <div class="sidebar-brand">
-        <a href="~/" class="brand-link">
-            <img src="~/lib/adminlte/assets/img/AdminLTELogo.png"
-                 alt="Logo" class="brand-image opacity-75 shadow" />
-            <span class="brand-text fw-light">SLib</span>
+        <a asp-controller="Home" asp-action="Index" class="slib-brand-link">
+            <span class="slib-brand-icon">
+                <i class="bi bi-book-half"></i>
+            </span>
+            <div>
+                <div class="slib-brand-title">SLib</div>
+                <div class="slib-brand-sub">Quản Lý Thư Viện</div>
+            </div>
         </a>
     </div>
 
@@ -17,57 +28,65 @@
                 data-accordion="false"
                 id="navigation">
 
-                <!-- Trang chủ -->
                 <li class="nav-item">
-                    <a href="~/" class="nav-link">
-                        <i class="nav-icon bi bi-house-door-fill"></i>
+                    <a asp-controller="Home" asp-action="Index"
+                       class="nav-link @(currentController.Equals("Home", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <i class="nav-icon bi bi-speedometer2"></i>
                         <p>Trang chủ</p>
                     </a>
                 </li>
 
+                <li class="nav-header">HỆ THỐNG</li>
+
                 <!-- Quản lý dữ liệu -->
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
+                <li class="nav-item @(isDataOpen ? "menu-open" : "")">
+                    <a href="#" class="nav-link @(isDataOpen ? "active" : "")">
                         <i class="nav-icon bi bi-database-fill-gear"></i>
                         <p>
-                            Quản lý dữ liệu
+                            Quản lý danh mục
                             <i class="nav-arrow bi bi-chevron-right"></i>
                         </p>
                     </a>
 
                     <ul class="nav nav-treeview">
                         <li class="nav-item">
-                            <a href="~/Author/Index" class="nav-link">
+                            <a asp-controller="Author" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Author", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-person-lines-fill"></i>
                                 <p>Tác giả</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/Category/Index" class="nav-link">
+                            <a asp-controller="Category" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Category", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-bookmark-fill"></i>
                                 <p>Phân loại sách</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/Language/Index" class="nav-link">
+                            <a asp-controller="Language" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Language", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-translate"></i>
                                 <p>Ngôn ngữ</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/Publisher/Index" class="nav-link">
+                            <a asp-controller="Publisher" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Publisher", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-building"></i>
                                 <p>Nhà xuất bản</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/Location/Index" class="nav-link">
+                            <a asp-controller="Location" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Location", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-geo-alt-fill"></i>
                                 <p>Nơi lưu trữ sách</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/MemberType/Index" class="nav-link">
+                            <a asp-controller="MemberType" asp-action="Index"
+                               class="nav-link @(currentController.Equals("MemberType", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-person-vcard-fill"></i>
                                 <p>Phân loại độc giả</p>
                             </a>
@@ -76,8 +95,8 @@
                 </li>
 
                 <!-- Quản lý nghiệp vụ -->
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
+                <li class="nav-item @(isBusinessOpen ? "menu-open" : "")">
+                    <a href="#" class="nav-link @(isBusinessOpen ? "active" : "")">
                         <i class="nav-icon bi bi-briefcase-fill"></i>
                         <p>
                             Quản lý nghiệp vụ
@@ -87,31 +106,36 @@
 
                     <ul class="nav nav-treeview">
                         <li class="nav-item">
-                            <a href="~/Book/Index" class="nav-link">
+                            <a asp-controller="Book" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Book", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-book-half"></i>
                                 <p>Quản lý sách</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/Member/Index" class="nav-link">
+                            <a asp-controller="Member" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Member", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-people-fill"></i>
                                 <p>Quản lý độc giả</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/Employee/Index" class="nav-link">
+                            <a asp-controller="Employee" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Employee", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-person-badge-fill"></i>
                                 <p>Quản lý nhân viên</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/Loan/Index" class="nav-link">
+                            <a asp-controller="Loan" asp-action="Index"
+                               class="nav-link @(currentController.Equals("Loan", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-journal-arrow-up"></i>
                                 <p>Quản lý mượn sách</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="~/LoanItem/Index" class="nav-link">
+                            <a asp-controller="LoanItem" asp-action="Index"
+                               class="nav-link @(currentController.Equals("LoanItem", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                 <i class="nav-icon bi bi-journal-check"></i>
                                 <p>Quản lý trả sách</p>
                             </a>

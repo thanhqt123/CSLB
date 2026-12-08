@@ -8,68 +8,72 @@
 <html lang="vi">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Đăng nhập - Quản Lý Thư Viện</title>
+    <title>Đăng nhập - SLib Quản Lý Thư Viện</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
     <link rel="stylesheet" href="~/lib/bootstrap/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="login-page bg-body-secondary">
-    <div class="login-box">
-        <div class="login-logo">
-            <a href="#"><b>SLib</b> Quản Lý Thư Viện</a>
+<body class="slib-login-body">
+    <div class="slib-login-card">
+        <div class="slib-login-header">
+            <div class="slib-brand-icon mx-auto mb-3" style="width: 54px; height: 54px; font-size: 1.5rem; background: rgba(255,255,255,0.2);">
+                <i class="bi bi-book-half"></i>
+            </div>
+            <h4 class="fw-bold mb-1">SLib Thư Viện</h4>
+            <p class="small mb-0 opacity-75">Đăng nhập tài khoản nhân viên để tiếp tục</p>
         </div>
 
-        <div class="card card-outline card-primary">
-            <div class="card-body login-card-body">
-                <p class="login-box-msg">Đăng nhập để bắt đầu phiên làm việc</p>
+        <div class="slib-login-body-inner">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show small" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> @ViewBag.Error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
 
-                @if (ViewBag.Error != null)
-                {
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        @ViewBag.Error
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                }
+            <form asp-controller="Account" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
 
-                <form asp-controller="Account" asp-action="Login" method="post">
-                    @Html.AntiForgeryToken()
-
-                    <div class="input-group mb-3">
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label text-secondary">Email đăng nhập</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted">
+                            <i class="bi bi-envelope"></i>
+                        </span>
                         <input asp-for="Email"
                                type="email"
-                               class="form-control"
-                               placeholder="Email đăng nhập"
+                               class="form-control border-start-0"
+                               placeholder="vd: an.nguyen@library.vn"
                                autocomplete="username"
                                required />
-                        <div class="input-group-text">
-                            <span class="bi bi-envelope"></span>
-                        </div>
                     </div>
+                </div>
 
-                    <div class="input-group mb-3">
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label text-secondary">Mật khẩu</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
                         <input asp-for="Password"
                                type="password"
-                               class="form-control"
-                               placeholder="Mật khẩu"
+                               class="form-control border-start-0"
+                               placeholder="Nhập mật khẩu"
                                autocomplete="current-password"
                                required />
-                        <div class="input-group-text">
-                            <span class="bi bi-lock-fill"></span>
-                        </div>
                     </div>
+                </div>
 
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
-                        </button>
-                    </div>
-                </form>
-            </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                </button>
+            </form>
         </div>
     </div>
 
     <script src="~/lib/popperjs/popper.min.js"></script>
     <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
-    <script type="module" src="~/lib/adminlte/js/adminlte.js"></script>
 </body>
 </html>
