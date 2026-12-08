@@ -1,4 +1,9 @@
-﻿  <!--begin::Header-->
+﻿@using System.Security.Claims
+@{
+    var userName = User.Identity?.Name ?? "Nhân viên";
+    var userEmail = User.FindFirst(ClaimTypes.Email)?.Value;
+}
+  <!--begin::Header-->
         <nav class="app-header navbar navbar-expand bg-body-secondary">
             <div class="container-fluid">
                 <!--begin::Start Navbar Links-->
@@ -23,7 +28,7 @@
                         <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                             <img src="~/lib/adminlte/assets/img/user2-160x160.jpg"
                                  class="user-image rounded-circle shadow" alt="User Image" />
-                            <span class="d-none d-md-inline">Huu Thanh</span>
+                            <span class="d-none d-md-inline">@userName</span>
                         </a>
 
                         <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
@@ -31,13 +36,21 @@
                             <li class="user-header text-bg-primary">
                                 <img src="~/lib/adminlte/assets/img/user2-160x160.jpg"
                                      class="rounded-circle shadow" alt="User Image" />
-                                <p>Huu Thanh</p>
+                                <p>
+                                    @userName
+                                    @if (!string.IsNullOrWhiteSpace(userEmail))
+                                    {
+                                        <small>@userEmail</small>
+                                    }
+                                </p>
                             </li>
                             <!--end::User Image-->
                             <!--begin::Menu Footer-->
                             <li class="user-footer">
-                                <a href="#" class="btn btn-default btn-flat">Đổi mật khẩu</a>
-                                <a href="#" class="btn btn-default btn-flat float-end">Thoát</a>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline float-end">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-default btn-flat">Thoát</button>
+                                </form>
                             </li>
                             <!--end::Menu Footer-->
                         </ul>
