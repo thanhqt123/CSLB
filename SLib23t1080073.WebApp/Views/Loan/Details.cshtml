@@ -1,0 +1,192 @@
+@model SLib23t1080073.Models.DTOs.LoanDetailDto
+@using SLib23t1080073.Models.Constant
+
+@{
+    ViewBag.Title = $"Chi tiết phiếu mượn {Model.LoanCode}";
+    var canCancel = Model.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_ACTIVE
+        && Model.Items.All(i => i.ItemStatus == DatabaseConstant.LOANITEMS_ITEMSTATUS_BORROWED);
+}
+
+<div class="container-fluid">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a asp-action="Index" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+
+        @if (canCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.LoanId" method="post" class="d-inline"
+                  onsubmit="return confirm('Bạn có chắc muốn hủy phiếu mượn này? Các bản sao sách sẽ được trả về trạng thái Sẵn có (Available).');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="bi bi-x-circle"></i> Hủy phiếu mượn
+                </button>
+            </form>
+        }
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Thông tin phiếu mượn</h3>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Mã phiếu</dt>
+                        <dd class="col-sm-8"><strong>@Model.LoanCode</strong></dd>
+
+                        <dt class="col-sm-4">Thời điểm mượn</dt>
+                        <dd class="col-sm-8">@Model.BorrowedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4">Nhân viên lập</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.EmployeeName) ? "—" : Model.EmployeeName)</dd>
+
+                        <dt class="col-sm-4">Trạng thái</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_ACTIVE)
+                            {
+                                <span class="badge bg-primary">Đang mượn (Active)</span>
+                            }
+                            else if (Model.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_COMPLETED)
+                            {
+                                <span class="badge bg-success">Hoàn tất (Completed)</span>
+                            }
+                            else if (Model.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_CANCELLED)
+                            {
+                                <span class="badge bg-secondary">Đã hủy (Cancelled)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-light text-dark">@Model.LoanStatus</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Ghi chú</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Notes) ? "—" : Model.Notes)</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Thông tin độc giả</h3>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Mã độc giả</dt>
+                        <dd class="col-sm-8"><strong>@Model.MemberCode</strong></dd>
+
+                        <dt class="col-sm-4">Họ và tên</dt>
+                        <dd class="col-sm-8">@Model.MemberFullName</dd>
+
+                        <dt class="col-sm-4">Loại độc giả</dt>
+                        <dd class="col-sm-8">@Model.MemberTypeName</dd>
+
+                        <dt class="col-sm-4">Số điện thoại</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.MemberPhone) ? "—" : Model.MemberPhone)</dd>
+
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.MemberEmail) ? "—" : Model.MemberEmail)</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title mb-0">Danh sách bản sao sách trong phiếu (@Model.Items.Count cuốn)</h3>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã vạch</th>
+                        <th>Đầu sách</th>
+                        <th>Hạn trả</th>
+                        <th>Thời điểm trả</th>
+                        <th>Trạng thái</th>
+                        <th>Tình trạng khi trả</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            var isOverdue = item.ItemStatus == DatabaseConstant.LOANITEMS_ITEMSTATUS_BORROWED
+                                && !item.ReturnedAt.HasValue
+                                && item.DueAt < DateTime.Now;
+
+                            <tr class="@(isOverdue ? "table-danger" : "")">
+                                <td><code>@item.Barcode</code></td>
+                                <td>
+                                    <strong>@item.BookTitle</strong>
+                                    @if (!string.IsNullOrWhiteSpace(item.ISBN))
+                                    {
+                                        <div class="text-muted small">ISBN: @item.ISBN</div>
+                                    }
+                                </td>
+                                <td>
+                                    @item.DueAt.ToString("dd/MM/yyyy HH:mm")
+                                    @if (isOverdue)
+                                    {
+                                        <span class="badge bg-danger ms-1">Quá hạn</span>
+                                    }
+                                </td>
+                                <td>@(item.ReturnedAt.HasValue ? item.ReturnedAt.Value.ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                                <td>
+                                    @if (item.ItemStatus == DatabaseConstant.LOANITEMS_ITEMSTATUS_BORROWED)
+                                    {
+                                        <span class="badge bg-warning text-dark">Đang mượn</span>
+                                    }
+                                    else if (item.ItemStatus == DatabaseConstant.LOANITEMS_ITEMSTATUS_RETURNED)
+                                    {
+                                        <span class="badge bg-success">Đã trả</span>
+                                    }
+                                    else if (item.ItemStatus == DatabaseConstant.LOANITEMS_ITEMSTATUS_LOST)
+                                    {
+                                        <span class="badge bg-danger">Báo mất</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@item.ItemStatus</span>
+                                    }
+                                </td>
+                                <td>@(string.IsNullOrWhiteSpace(item.ReturnCondition) ? "—" : item.ReturnCondition)</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Không có bản sao sách nào trong phiếu mượn này.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,271 @@
+@model SLib23t1080073.Models.DTOs.CreateLoanRequestDto
+@using SLib23t1080073.Models.Constant
+@using SLib23t1080073.Models.DTOs
+
+@{
+    ViewBag.Title = "Lập phiếu mượn sách";
+    var members = ViewBag.Members as IList<MemberLoanInfoDto> ?? new List<MemberLoanInfoDto>();
+    var availableCopies = ViewBag.AvailableCopies as IList<AvailableBookCopyDto> ?? new List<AvailableBookCopyDto>();
+    var selectedCopyIds = Model.BookCopyIds ?? new List<int>();
+}
+
+<div class="container-fluid">
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <!-- Thông tin phiếu mượn & độc giả -->
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">Thông tin phiếu mượn</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="MemberId" class="form-label fw-semibold">
+                                Độc giả <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="MemberId" id="memberSelect" class="form-select" required>
+                                <option value="">-- Chọn độc giả --</option>
+                                @foreach (var m in members)
+                                {
+                                    var isExpired = m.ExpiredAt.HasValue && m.ExpiredAt.Value.Date < DateTime.Today;
+                                    var canBorrow = m.MemberStatus == DatabaseConstant.MEMBERS_MEMBERSTATUS_ACTIVE
+                                        && !isExpired
+                                        && m.MemberTypeIsActive
+                                        && m.RemainingQuota > 0;
+                                    var statusNote = !canBorrow
+                                        ? (m.MemberStatus != DatabaseConstant.MEMBERS_MEMBERSTATUS_ACTIVE
+                                            ? $" [{m.MemberStatus}]"
+                                            : isExpired
+                                                ? " [Hết hạn thẻ]"
+                                                : !m.MemberTypeIsActive
+                                                    ? " [Loại thẻ ngừng dùng]"
+                                                    : " [Đạt hạn mức]")
+                                        : string.Empty;
+
+                                    <option value="@m.MemberId"
+                                            data-type="@m.TypeName"
+                                            data-status="@m.MemberStatus"
+                                            data-expired="@(m.ExpiredAt?.ToString("dd/MM/yyyy") ?? "Không giới hạn")"
+                                            data-is-expired="@(isExpired ? "1" : "0")"
+                                            data-current="@m.CurrentActiveLoans"
+                                            data-max="@m.MaxActiveLoans"
+                                            data-remaining="@m.RemainingQuota"
+                                            data-days="@m.LoanPeriodDays"
+                                            selected="@(Model.MemberId == m.MemberId)">
+                                        @m.MemberCode - @m.FullName (@m.TypeName | Đang mượn: @m.CurrentActiveLoans/@m.MaxActiveLoans)@statusNote
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div id="memberInfoBox" class="alert alert-info py-2 px-3 small d-none">
+                            <div><strong>Loại độc giả:</strong> <span id="infoType"></span></div>
+                            <div><strong>Trạng thái thẻ:</strong> <span id="infoStatus"></span> (Hết hạn: <span id="infoExpired"></span>)</div>
+                            <div>
+                                <strong>Hạn mức mượn:</strong>
+                                Đang mượn <span id="infoCurrent"></span>/<span id="infoMax"></span> cuốn —
+                                Còn được mượn <strong id="infoRemaining"></strong> cuốn
+                            </div>
+                            <div><strong>Thời hạn mượn mặc định:</strong> <span id="infoDays"></span> ngày</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="LoanCode" class="form-label fw-semibold">Mã phiếu mượn</label>
+                            <input asp-for="LoanCode"
+                                   class="form-control"
+                                   maxlength="30"
+                                   placeholder="Để trống để hệ thống tự sinh (VD: PM-20261208-1234)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DueAt" class="form-label fw-semibold">Hạn trả dự kiến</label>
+                            <input asp-for="DueAt"
+                                   id="dueAtInput"
+                                   type="datetime-local"
+                                   value="@(Model.DueAt?.ToString("yyyy-MM-ddTHH:mm"))"
+                                   class="form-control" />
+                            <div class="form-text">
+                                Tự động tính theo số ngày mượn của loại độc giả khi chọn độc giả (có thể điều chỉnh).
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label fw-semibold">Ghi chú</label>
+                            <textarea asp-for="Notes"
+                                      rows="3"
+                                      maxlength="500"
+                                      class="form-control"
+                                      placeholder="Ghi chú thêm về phiếu mượn (nếu có)..."></textarea>
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Lập phiếu mượn
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chọn bản sao sách -->
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h3 class="card-title mb-0">
+                            Chọn bản sao sách sẵn có
+                            <span class="badge bg-primary ms-1" id="selectedCountBadge">Đã chọn: @selectedCopyIds.Count</span>
+                        </h3>
+                        <input type="text"
+                               id="copySearchInput"
+                               class="form-control form-control-sm"
+                               style="max-width: 280px;"
+                               placeholder="Lọc theo mã vạch, tên sách, ISBN..." />
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
+                            <table class="table table-bordered table-hover align-middle mb-0" id="copiesTable">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th class="text-center" style="width: 48px;">Chọn</th>
+                                        <th>Mã vạch</th>
+                                        <th>Đầu sách</th>
+                                        <th>Vị trí</th>
+                                        <th>Tình trạng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (availableCopies.Any())
+                                    {
+                                        @foreach (var copy in availableCopies)
+                                        {
+                                            var isChecked = selectedCopyIds.Contains(copy.BookCopyId);
+                                            <tr class="copy-row"
+                                                data-search="@($"{copy.Barcode} {copy.BookTitle} {copy.ISBN} {copy.LocationName}".ToLowerInvariant())">
+                                                <td class="text-center">
+                                                    <input type="checkbox"
+                                                           name="BookCopyIds"
+                                                           value="@copy.BookCopyId"
+                                                           class="form-check-input copy-checkbox"
+                                                           checked="@isChecked" />
+                                                </td>
+                                                <td><code>@copy.Barcode</code></td>
+                                                <td>
+                                                    <strong>@copy.BookTitle</strong>
+                                                    @if (!string.IsNullOrWhiteSpace(copy.ISBN))
+                                                    {
+                                                        <div class="text-muted small">ISBN: @copy.ISBN</div>
+                                                    }
+                                                </td>
+                                                <td>@(string.IsNullOrWhiteSpace(copy.LocationName) ? "—" : copy.LocationName)</td>
+                                                <td><span class="badge bg-success">@copy.CopyCondition</span></td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                Hiện không có bản sao sách nào ở trạng thái sẵn sàng (Available).
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const memberSelect = document.getElementById('memberSelect');
+            const memberInfoBox = document.getElementById('memberInfoBox');
+            const dueAtInput = document.getElementById('dueAtInput');
+            const copySearchInput = document.getElementById('copySearchInput');
+            const selectedCountBadge = document.getElementById('selectedCountBadge');
+            const checkboxes = document.querySelectorAll('.copy-checkbox');
+
+            function formatLocalDateTime(date) {
+                const pad = n => String(n).padStart(2, '0');
+                return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+            }
+
+            function updateMemberInfo(autoFillDueAt) {
+                const opt = memberSelect.options[memberSelect.selectedIndex];
+                if (!opt || !opt.value) {
+                    memberInfoBox.classList.add('d-none');
+                    updateSelectedCount();
+                    return;
+                }
+
+                document.getElementById('infoType').textContent = opt.dataset.type || '';
+                document.getElementById('infoStatus').textContent = opt.dataset.status || '';
+                document.getElementById('infoExpired').textContent = opt.dataset.expired || '';
+                document.getElementById('infoCurrent').textContent = opt.dataset.current || '0';
+                document.getElementById('infoMax').textContent = opt.dataset.max || '0';
+                document.getElementById('infoRemaining').textContent = opt.dataset.remaining || '0';
+                document.getElementById('infoDays').textContent = opt.dataset.days || '14';
+
+                const remaining = parseInt(opt.dataset.remaining || '0', 10);
+                const isBlocked = opt.dataset.status !== 'Active' || opt.dataset.isExpired === '1' || remaining <= 0;
+                memberInfoBox.classList.remove('d-none', 'alert-info', 'alert-warning');
+                memberInfoBox.classList.add(isBlocked ? 'alert-warning' : 'alert-info');
+
+                if (autoFillDueAt) {
+                    const days = parseInt(opt.dataset.days || '14', 10);
+                    const due = new Date();
+                    due.setDate(due.getDate() + days);
+                    dueAtInput.value = formatLocalDateTime(due);
+                }
+
+                updateSelectedCount();
+            }
+
+            function updateSelectedCount() {
+                const checkedCount = document.querySelectorAll('.copy-checkbox:checked').length;
+                const opt = memberSelect.options[memberSelect.selectedIndex];
+                const remaining = opt && opt.value ? parseInt(opt.dataset.remaining || '0', 10) : null;
+
+                if (remaining !== null) {
+                    selectedCountBadge.textContent = `Đã chọn: ${checkedCount} / tối đa ${remaining}`;
+                    selectedCountBadge.className = checkedCount > remaining
+                        ? 'badge bg-danger ms-1'
+                        : 'badge bg-primary ms-1';
+                } else {
+                    selectedCountBadge.textContent = `Đã chọn: ${checkedCount}`;
+                    selectedCountBadge.className = 'badge bg-primary ms-1';
+                }
+            }
+
+            memberSelect.addEventListener('change', () => updateMemberInfo(true));
+            checkboxes.forEach(cb => cb.addEventListener('change', updateSelectedCount));
+
+            copySearchInput.addEventListener('input', function () {
+                const keyword = this.value.trim().toLowerCase();
+                document.querySelectorAll('#copiesTable tbody .copy-row').forEach(row => {
+                    const text = row.dataset.search || '';
+                    row.style.display = text.includes(keyword) ? '' : 'none';
+                });
+            });
+
+            updateMemberInfo(!dueAtInput.value);
+        })();
+    </script>
+}
+

@@ -22,10 +22,10 @@ Solution gồm 5 project chính theo chiều phụ thuộc `WebApp → BusinessL
 
 | Project | Trạng thái | Vai trò |
 |---|---|---|
-| `SLib23t1080073.Models` | Đã hoàn thiện cơ bản | Chứa 14 Entities, DTO (`AuthDtos`) và các hằng số DB (`DatabaseConstant`). |
-| `SLib23t1080073.DataLayer.Interfaces` | Đang triển khai (8/11 module) | Chứa `ICommonRepository<T>` và 8 interface kế thừa `ICommonRepository<T>`. |
-| `SLib23t1080073.DataLayer.SQLServer` | Đang triển khai (8/11 module) | Chứa `DbHelper` và 8 lớp Repository dùng Dapper. |
-| `SLib23t1080073.BusinessLayer` | Đang triển khai (4 Service) | Chứa các lớp Service xử lý nghiệp vụ, xác thực và validate. |
+| `SLib23t1080073.Models` | Đã hoàn thiện cơ bản | Chứa 14 Entities, DTO (`AuthDtos`, `LoanDtos`) và các hằng số DB (`DatabaseConstant`). |
+| `SLib23t1080073.DataLayer.Interfaces` | Đang triển khai (11 interface) | Chứa `ICommonRepository<T>` và 11 interface kế thừa `ICommonRepository<T>`. |
+| `SLib23t1080073.DataLayer.SQLServer` | Đang triển khai (11 Repository) | Chứa `DbHelper` và 11 lớp Repository dùng Dapper. |
+| `SLib23t1080073.BusinessLayer` | Đang triển khai (5 Service) | Chứa các lớp Service xử lý nghiệp vụ, xác thực và validate. |
 | `SLib23t1080073.WebApp` | Đang triển khai | Startup project chứa DI (`Program.cs`), Layout, Controllers và Views. |
 
 ---
@@ -37,31 +37,33 @@ Solution gồm 5 project chính theo chiều phụ thuộc `WebApp → BusinessL
   - Nhóm danh mục: `Author`, `Category`, `Language`, `Location`, `MemberType`, `Publisher`.
   - Nhóm sách: `Book`, `BookAuthor`, `BookCategory`, `BookCopy`.
   - Nhóm người dùng & nghiệp vụ mượn/trả: `Member`, `Employee`, `Loan`, `LoanItem`.
-- **DTOs (`DTOs/`)**: Đã thêm `AuthDtos.cs` (`LoginRequestDto`) phục vụ chức năng đăng nhập.
+- **DTOs (`DTOs/`)**: Đã thêm `AuthDtos.cs` (`LoginRequestDto`) và `LoanDtos.cs` (`LoanListItemDto`, `LoanDetailDto`, `LoanItemDetailDto`, `MemberLoanInfoDto`, `AvailableBookCopyDto`, `CreateLoanRequestDto`).
 - **Constants (`Constants/DatabaseConstant.cs`)**: Đã định nghĩa 26 hằng số theo quy ước `TENBANG_TENCOT_GIATRI` cho `BookCopies`, `Members`, `Loans` và `LoanItems`.
 
 ### 3.2. Tầng DataLayer.Interfaces (`SLib23t1080073.DataLayer.Interfaces`)
 - Đã định nghĩa interface nền `ICommonRepository<T>` (`CommonRepository.cs`) với 6 phương thức bất đồng bộ:
   - `ListAsync()`, `GetAsync(int id)`, `AddAsync(T data)`, `UpdateAsync(T data)`, `DeleteAsync(int id)`, `InUsedAsync(int id)`.
-- Đã chuẩn hóa **8 interface** kế thừa `ICommonRepository<T>`:
-  - `IAuthorRepository`, `ICategoryRepository`, `ILanguageRepository`, `ILocationRepository`, `IMemberTypeRepository`, `IPublisherRepository`, `IBookRepository`, `IEmployeeRepository` *(có thêm `GetByEmailAsync`)*.
+- Đã chuẩn hóa **11 interface** kế thừa `ICommonRepository<T>`:
+  - Nhóm danh mục: `IAuthorRepository`, `ICategoryRepository`, `ILanguageRepository`, `ILocationRepository`, `IMemberTypeRepository`, `IPublisherRepository`.
+  - Nhóm nghiệp vụ: `IBookRepository`, `IBookCopyRepository`, `IMemberRepository`, `IEmployeeRepository`, `ILoanRepository`.
 
 ### 3.3. Tầng DataLayer.SQLServer (`SLib23t1080073.DataLayer.SQLServer`)
 - Đã xây dựng **`DbHelper.cs`** đọc chuỗi kết nối `DefaultConnection` từ `IConfiguration` và cung cấp phương thức `GetConnection()`.
-- Đã cài đặt **8 Repository** bằng Dapper (`Repositories/`):
+- Đã cài đặt **11 Repository** bằng Dapper (`Repositories/`):
   - Nhóm danh mục (đủ 6 thao tác của `ICommonRepository<T>`, `GetAsync` theo khóa chính, `AddAsync` trả về `SCOPE_IDENTITY()`, `InUsedAsync` kiểm tra khóa ngoại): `AuthorRepository`, `CategoryRepository`, `LanguageRepository`, `LocationRepository`, `MemberTypeRepository`, `PublisherRepository`.
-  - Nhóm nghiệp vụ: `BookRepository` *(đã xong `ListAsync`, đang triển khai tiếp Create/Edit/Delete)*, `EmployeeRepository` *(đủ 6 thao tác CRUD + `GetByEmailAsync`)*.
+  - Nhóm nghiệp vụ: `BookRepository`, `BookCopyRepository` *(kèm `ListAvailableAsync`, `GetByIdsAsync`)*, `MemberRepository` *(kèm `ListWithLoanInfoAsync`, `GetLoanInfoAsync`)*, `EmployeeRepository` *(kèm `GetByEmailAsync`)*, `LoanRepository` *(kèm `ListWithDetailsAsync`, `GetDetailAsync`, `LoanCodeExistsAsync`, `CreateLoanWithItemsAsync`, `CancelLoanAsync` chạy trong SQL Transaction)*.
 
 ### 3.4. Tầng BusinessLayer (`SLib23t1080073.BusinessLayer`)
-- Đã xây dựng **4 Service**:
+- Đã xây dựng **5 Service**:
   - **`AuthorService.cs`**: Đủ `ListAsync`, `GetAsync`, `AddAsync`, `UpdateAsync`, `DeleteAsync`; validate tên tác giả, ngày sinh/ngày mất và kiểm tra `InUsedAsync` trước khi xóa.
   - **`PublisherService.cs`**: Đủ `ListAsync`, `GetAsync`, `AddAsync`, `UpdateAsync`, `DeleteAsync`; validate tên nhà xuất bản, ID hợp lệ và kiểm tra `InUsedAsync` trước khi xóa.
   - **`BookService.cs`**: Đã xong `ListAsync()` *(đang triển khai tiếp Create/Edit/Delete)*.
   - **`AccountService.cs`**: Đã xong `LoginAsync(email, password)` kiểm tra tài khoản nhân viên, đối chiếu mật khẩu trực tiếp và trạng thái `IsWorking`.
+  - **`LoanService.cs`**: Đã xong `ListAsync`, `GetDetailAsync`, `ListMembersForLoanAsync`, `ListAvailableBookCopiesAsync`, `CreateLoanAsync` *(validate trạng thái thẻ, hạn thẻ, loại bạn đọc, hạn mức `MaxActiveLoans`, bản sao `Available`, tự sinh `LoanCode`, tính `DueAt` theo `LoanPeriodDays`)* và `CancelLoanAsync`.
 
 ### 3.5. Tầng Presentation (`SLib23t1080073.WebApp`)
 - **Cấu hình DI & Xác thực (`Program.cs`)**:
-  - Đăng ký `Singleton` cho `DbHelper`; `Scoped` cho 8 Repository và 4 Service (`AuthorService`, `PublisherService`, `BookService`, `AccountService`).
+  - Đăng ký `Singleton` cho `DbHelper`; `Scoped` cho 11 Repository và 5 Service (`AuthorService`, `PublisherService`, `BookService`, `AccountService`, `LoanService`).
   - Cấu hình **Cookie Authentication** (`LoginPath = "/Account/Login"`, `LogoutPath = "/Account/Logout"`) cùng `FallbackPolicy` yêu cầu đăng nhập cho toàn bộ ứng dụng, thêm `app.UseAuthentication()` trước `app.UseAuthorization()`.
   - Cấu hình pipeline chuẩn MVC và route mặc định `{controller=Home}/{action=Index}/{id?}`.
 - **Giao diện chung (`Views/Shared/` & `wwwroot/`)**:
@@ -69,6 +71,7 @@ Solution gồm 5 project chính theo chiều phụ thuộc `WebApp → BusinessL
   - Menu điều hướng hoàn chỉnh trong `_PartialSidebar.cshtml` gồm 2 nhóm *Quản lý dữ liệu* (6 mục) và *Quản lý nghiệp vụ* (5 mục).
 - **Controllers & Views**:
   - **`Account`**: Hoàn chỉnh Đăng nhập (`Login` GET/POST, `[AllowAnonymous]`) và Đăng xuất (`Logout` POST với `[ValidateAntiForgeryToken]`) cùng giao diện `Views/Account/Login.cshtml` theo chuẩn AdminLTE.
+  - **`Loan`**: Hoàn chỉnh nghiệp vụ mượn sách (`Index` có tìm kiếm/lọc trạng thái, `Create` chọn độc giả & nhiều bản sao sách có hiển thị hạn mức/tự tính hạn trả + gán `EmployeeId` từ nhân viên đăng nhập, `Details` xem chi tiết & cảnh báo quá hạn, `Cancel` hủy phiếu trong Transaction).
   - **`Author`**: Hoàn chỉnh CRUD (`Index`, `Create`, `Edit`, `Delete`) với `[ValidateAntiForgeryToken]`, `GetAsync(id)`, mặc định `IsActive = true` khi tạo mới, và thông báo qua `TempData`/`ViewBag`.
   - **`Publisher`**: Hoàn chỉnh CRUD (`Index`, `Create`, `Edit`, `Delete`) với `[ValidateAntiForgeryToken]`, `GetAsync(id)`, mặc định `IsActive = true` khi tạo mới, hiển thị `TempData` và xử lý trạng thái bảng rỗng.
   - **`Book`**: Đã hoàn thành phần hiển thị danh sách (`Index` Controller & View).
@@ -87,10 +90,10 @@ Solution gồm 5 project chính theo chiều phụ thuộc `WebApp → BusinessL
 | Danh mục | **Location** | Xong | Xong | Xong | Chưa | Repo xong | Khung rỗng | `Index` rỗng |
 | Danh mục | **MemberType** | Xong | Xong | Xong | Chưa | Repo xong | Khung rỗng | `Index` rỗng |
 | Nghiệp vụ | **Book** *(+ BookAuthor, BookCategory, BookCopy)* | Xong | Xong | `ListAsync` | `ListAsync` | Xong | `Index` | `Index` |
-| Nghiệp vụ | **Member** | Xong | Chưa | Chưa | Chưa | Chưa | Khung rỗng | `Index` rỗng |
+| Nghiệp vụ | **Member** | Xong | Xong | Xong | Chưa | Repo xong | Khung rỗng | `Index` rỗng |
 | Nghiệp vụ | **Employee** | Xong | Xong | Xong | `AccountService` | Xong | Khung rỗng | `Index` rỗng |
 | Xác thực | **Account (Login/Logout)** | `LoginRequestDto` | `IEmployeeRepository` | `EmployeeRepository` | `AccountService` | Xong | `Login`, `Logout` | `Login` |
-| Nghiệp vụ | **Loan** | Xong | Chưa | Chưa | Chưa | Chưa | Khung rỗng | `Index` rỗng |
+| Nghiệp vụ | **Loan (Mượn sách)** | Xong + DTO | Xong | Xong | Xong | Xong | `Index`, `Create`, `Details`, `Cancel` | `Index`, `Create`, `Details` |
 | Nghiệp vụ | **LoanItem** | Xong | Chưa | Chưa | Chưa | Chưa | Khung rỗng | `Index` rỗng |
 
 ---
@@ -109,6 +112,19 @@ Solution gồm 5 project chính theo chiều phụ thuộc `WebApp → BusinessL
 ---
 
 ## 7. Nhật ký thay đổi
+
+### [2026-12-08] Triển khai module Mượn sách (`Loan` + `MemberRepository`, `BookCopyRepository`)
+- **Phạm vi**: `Models` (`LoanDtos`), `DataLayer.Interfaces`, `DataLayer.SQLServer`, `BusinessLayer` (`LoanService`), `WebApp` (`Program.cs`, `LoanController`, `Views/Loan/{Index,Create,Details}.cshtml`)
+- **Nội dung đã làm**:
+  - Tạo `LoanDtos.cs` phục vụ hiển thị danh sách phiếu mượn, chi tiết phiếu, thông tin hạn mức độc giả, danh sách bản sao sẵn có và form lập phiếu.
+  - Tạo `IMemberRepository`/`MemberRepository` (có `ListWithLoanInfoAsync`, `GetLoanInfoAsync` đếm số sách đang mượn) và `IBookCopyRepository`/`BookCopyRepository` (có `ListAvailableAsync`, `GetByIdsAsync`).
+  - Tạo `ILoanRepository`/`LoanRepository` hỗ trợ tìm kiếm & lọc trạng thái, xem chi tiết JOIN `Members`/`MemberTypes`/`Employees`/`BookCopies`/`Books`, tạo phiếu kèm cập nhật `BookCopies.CopyStatus = 'OnLoan'` trong SQL Transaction và hủy phiếu hoàn trả `BookCopies.CopyStatus = 'Available'` (đồng thời xóa `LoanItems` để giải phóng `UX_LoanItems_ActiveCopy`).
+  - Tạo `LoanService` kiểm tra đầy đủ quy tắc CSDL: trạng thái thẻ `Active`, hạn thẻ `ExpiredAt`, loại thẻ `IsActive`, hạn mức `MaxActiveLoans`, bản sao `Available`, tự sinh `LoanCode` duy nhất và tự tính `DueAt` theo `LoanPeriodDays`.
+  - Đăng ký DI trong `Program.cs`, hoàn thiện `LoanController` (tự động lấy `EmployeeId` từ nhân viên đang đăng nhập) và 3 giao diện `Index.cshtml`, `Create.cshtml`, `Details.cshtml`.
+- **File đã thêm / sửa**:
+  - Thêm: `SLib23t1080073.Models/DTOs/LoanDtos.cs`, `SLib23t1080073.DataLayer.Interfaces/{IMemberRepository,IBookCopyRepository,ILoanRepository}.cs`, `SLib23t1080073.DataLayer.SQLServer/Repositories/{MemberRepository,BookCopyRepository,LoanRepository}.cs`, `SLib23t1080073.BusinessLayer/LoanService.cs`, `SLib23t1080073.WebApp/Views/Loan/{Create,Details}.cshtml`.
+  - Sửa: `SLib23t1080073.WebApp/Program.cs`, `SLib23t1080073.WebApp/Controllers/LoanController.cs`, `SLib23t1080073.WebApp/Views/Loan/Index.cshtml`.
+- **Kiểm tra**: `dotnet build SLib23t1080073.WebApp\SLib23t1080073.WebApp.csproj --no-restore -m:1 -p:UseSharedCompilation=false -c Release` thành công (**0 Warning(s), 0 Error(s)**).
 
 ### [2026-12-08] Triển khai tính năng Đăng nhập / Đăng xuất (`Account` + Cookie Authentication)
 - **Phạm vi**: `Models` (`AuthDtos`), `DataLayer.Interfaces` (`IEmployeeRepository`), `DataLayer.SQLServer` (`EmployeeRepository`), `BusinessLayer` (`AccountService`), `WebApp` (`Program.cs`, `AccountController`, `Views/Account/Login.cshtml`, `Views/Shared/_PartialHeader.cshtml`)

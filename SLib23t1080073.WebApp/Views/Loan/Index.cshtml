@@ -1,3 +1,137 @@
-﻿@{
+﻿@model IEnumerable<SLib23t1080073.Models.DTOs.LoanListItemDto>
+@using SLib23t1080073.Models.Constant
+
+@{
     ViewBag.Title = "Quản lý mượn sách";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as string;
 }
+
+<div class="container-fluid">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h3 class="card-title mb-0">Danh sách phiếu mượn</h3>
+            <a asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Lập phiếu mượn
+            </a>
+        </div>
+
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="row g-2 mb-3">
+                <div class="col-md-5">
+                    <input type="text"
+                           name="search"
+                           value="@search"
+                           class="form-control"
+                           placeholder="Tìm theo mã phiếu, mã thẻ hoặc tên độc giả..." />
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="@DatabaseConstant.LOANS_LOANSTATUS_ACTIVE"
+                                selected="@(status == DatabaseConstant.LOANS_LOANSTATUS_ACTIVE)">Đang mượn (Active)</option>
+                        <option value="@DatabaseConstant.LOANS_LOANSTATUS_COMPLETED"
+                                selected="@(status == DatabaseConstant.LOANS_LOANSTATUS_COMPLETED)">Hoàn tất (Completed)</option>
+                        <option value="@DatabaseConstant.LOANS_LOANSTATUS_CANCELLED"
+                                selected="@(status == DatabaseConstant.LOANS_LOANSTATUS_CANCELLED)">Đã hủy (Cancelled)</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-search"></i> Tìm kiếm
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã phiếu</th>
+                            <th>Độc giả</th>
+                            <th>Thời điểm mượn</th>
+                            <th>Nhân viên lập</th>
+                            <th>Tiến độ trả</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><strong>@item.LoanCode</strong></td>
+                                    <td>
+                                        <div><strong>@item.MemberFullName</strong></div>
+                                        <div class="text-muted small">@item.MemberCode</div>
+                                    </td>
+                                    <td>@item.BorrowedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.EmployeeName) ? "—" : item.EmployeeName)</td>
+                                    <td>
+                                        <span>@item.ReturnedItems / @item.TotalItems cuốn</span>
+                                        @if (item.OverdueItems > 0)
+                                        {
+                                            <span class="badge bg-danger ms-1">@item.OverdueItems quá hạn</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_ACTIVE)
+                                        {
+                                            <span class="badge bg-primary">Đang mượn</span>
+                                        }
+                                        else if (item.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_COMPLETED)
+                                        {
+                                            <span class="badge bg-success">Hoàn tất</span>
+                                        }
+                                        else if (item.LoanStatus == DatabaseConstant.LOANS_LOANSTATUS_CANCELLED)
+                                        {
+                                            <span class="badge bg-secondary">Đã hủy</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-dark">@item.LoanStatus</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.LoanId"
+                                           class="btn btn-info btn-sm text-white">
+                                            <i class="bi bi-eye"></i> Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    Chưa có phiếu mượn nào phù hợp.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

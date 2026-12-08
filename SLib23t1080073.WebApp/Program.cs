@@ -22,12 +22,16 @@ builder.Services.AddScoped<IMemberTypeRepository, MemberTypeRepository>();
 builder.Services.AddScoped<IPublisherRepository, PublisherRepository>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+builder.Services.AddScoped<IBookCopyRepository, BookCopyRepository>();
+builder.Services.AddScoped<ILoanRepository, LoanRepository>();
 
 // Services
 builder.Services.AddScoped<AuthorService>();
 builder.Services.AddScoped<PublisherService>();
 builder.Services.AddScoped<BookService>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<LoanService>();
 
 // Authentication & Authorization
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
